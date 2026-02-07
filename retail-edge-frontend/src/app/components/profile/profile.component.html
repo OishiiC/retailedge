@@ -1,0 +1,57 @@
+<div class="profile-page">
+    <!-- User Info -->
+    <div class="card user-info">
+        <div class="user-avatar">
+            {{ currentUser()?.name?.charAt(0)?.toUpperCase() || '?' }}
+        </div>
+        <div class="user-details">
+            <h2>{{ currentUser()?.name }}</h2>
+            <p>{{ currentUser()?.email }}</p>
+        </div>
+    </div>
+
+    <!-- Order History -->
+    <div class="card order-history">
+        <h3 class="section-title">Order History</h3>
+
+        @if (loading()) {
+        <div class="loading-state">
+            <span class="spinner"></span>
+            <span>Loading orders...</span>
+        </div>
+        } @else if (orders().length === 0) {
+        <div class="empty-state">
+            <p>You haven't placed any orders yet.</p>
+        </div>
+        } @else {
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (order of orders(); track order.id) {
+                    <tr>
+                        <td class="order-id">#{{ order.id.substring(0, 8) }}</td>
+                        <td>{{ order.date }}</td>
+                        <td>{{ order.items.length }} item(s)</td>
+                        <td>₹{{ order.total.toLocaleString('en-IN') }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="getStatusClass(order.status)">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,66 @@
+<div class="cart-page">
+    @if (items().length === 0) {
+    <div class="empty-cart card">
+        <div class="empty-icon">🛒</div>
+        <h2>Your cart is empty</h2>
+        <p>Browse our products and add items to your cart.</p>
+        <a routerLink="/products" class="btn btn-primary">Shop Now</a>
+    </div>
+    } @else {
+    <div class="cart-layout">
+        <div class="cart-items">
+            <div class="card">
+                <h3 class="section-title">Cart Items ({{ itemCount() }})</h3>
+                @for (item of items(); track item.product.id) {
+                <div class="cart-item">
+                    @if (item.product.imageUrl) {
+                    <img [src]="item.product.imageUrl" [alt]="item.product.name" class="item-img" />
+                    } @else {
+                    <div class="item-img-placeholder">{{ item.product.name.charAt(0) }}</div>
+                    }
+                    <div class="item-details">
+                        <h4 class="item-name">{{ item.product.name }}</h4>
+                        <span class="item-category">{{ item.product.category }}</span>
+                        <span class="item-price">₹{{ item.product.price.toLocaleString('en-IN') }}</span>
+                    </div>
+                    <div class="item-actions">
+                        <div class="quantity-controls">
+                            <button class="qty-btn"
+                                (click)="decrementQuantity(item.product.id, item.quantity)">−</button>
+                            <span class="qty-value">{{ item.quantity }}</span>
+                            <button class="qty-btn"
+                                (click)="incrementQuantity(item.product.id, item.quantity)">+</button>
+                        </div>
+                        <span class="item-subtotal">₹{{ (item.product.price * item.quantity).toLocaleString('en-IN')
+                            }}</span>
+                        <button class="remove-btn" (click)="removeItem(item.product.id)" title="Remove">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="cart-summary card">
+            <h3 class="section-title">Order Summary</h3>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>₹{{ total().toLocaleString('en-IN') }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span class="text-success">Free</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row total">
+                <span>Total</span>
+                <span>₹{{ total().toLocaleString('en-IN') }}</span>
+            </div>
+            <button class="btn btn-primary btn-lg w-full" (click)="proceedToCheckout()">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+    }
+</div>

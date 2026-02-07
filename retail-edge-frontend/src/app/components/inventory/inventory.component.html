@@ -1,0 +1,71 @@
+<div class="inventory-page">
+    <div class="inventory-grid">
+        @for (item of inventory(); track item.productId; let i = $index) {
+        <div class="card inventory-card">
+            <div class="inventory-header">
+                <h4 class="product-name">{{ item.productName }}</h4>
+                <span class="product-id">#p{{ i + 1 }}</span>
+            </div>
+
+            <div class="donut-container">
+                <svg viewBox="0 0 100 100" class="donut-chart">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="12" />
+                    <circle cx="50" cy="50" r="40" fill="none" [attr.stroke]="getStockColor(item)" stroke-width="12"
+                        [attr.stroke-dasharray]="getStrokeDasharray(item)" stroke-dashoffset="62.8"
+                        stroke-linecap="round" class="donut-fill" />
+                </svg>
+                <div class="donut-center">
+                    <span class="stock-value">{{ item.stock }}</span>
+                    <span class="stock-label">Units</span>
+                </div>
+            </div>
+
+            <div class="status-badge-container">
+                <span class="badge" [ngClass]="getStatusClass(item)">
+                    {{ item.stock <= item.lowStockThreshold ? 'Low Stock' : 'In Stock' }} </span>
+            </div>
+
+            <div class="threshold-row">
+                <span class="threshold-label">Threshold: {{ item.lowStockThreshold }}</span>
+                <button class="edit-btn" (click)="openEditModal(item)" title="Edit threshold">
+                    ✏️
+                </button>
+            </div>
+        </div>
+        } @empty {
+        <p class="text-center text-muted">No inventory items found</p>
+        }
+    </div>
+
+    <!-- Edit Threshold Modal -->
+    @if (editingItem()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Low Stock Threshold</h3>
+                <button class="modal-close" (click)="closeModal()">&times;</button>
+            </div>
+            <form (ngSubmit)="saveThreshold()">
+                <div class="modal-body">
+                    <p class="modal-description">Update threshold for <strong>{{ editingItem()!.productName }}</strong>
+                    </p>
+                    <div class="form-group">
+                        <label class="form-label">Threshold</label>
+                        <input type="number" class="form-input" [(ngModel)]="newThreshold" name="threshold" min="0"
+                            required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                        @if (saving()) {
+                        <span class="spinner"></span>
+                        }
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+</div>

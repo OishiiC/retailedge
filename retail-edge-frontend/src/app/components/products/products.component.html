@@ -1,0 +1,178 @@
+<div class="products-page">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="search-filters">
+            <input type="text" class="form-input search-input" placeholder="Search by name or category..."
+                [(ngModel)]="searchTerm" (input)="filterProducts()" />
+            <select class="form-input form-select category-filter" [(ngModel)]="selectedCategory"
+                (change)="filterProducts()">
+                <option value="">All Categories</option>
+                @for (cat of categories(); track cat) {
+                <option [value]="cat">{{ cat }}</option>
+                }
+            </select>
+        </div>
+        @if (isAdmin()) {
+        <button class="btn btn-primary" (click)="openAddModal()">Add Product</button>
+        }
+    </div>
+
+    <!-- Admin Table View -->
+    @if (isAdmin()) {
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (product of filteredProducts(); track product.id) {
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                @if (product.imageUrl) {
+                                <img [src]="product.imageUrl" [alt]="product.name" class="product-img" />
+                                } @else {
+                                <div class="product-img-placeholder">{{ product.name.charAt(0) }}</div>
+                                }
+                                <span>{{ product.name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ product.category }}</td>
+                        <td>₹{{ product.price.toLocaleString('en-IN') }}</td>
+                        <td>
+                            <span>{{ product.stock }}</span>
+                            @if (product.stock <= product.lowStockThreshold) { <span
+                                class="badge badge-warning low-stock-badge">Low Stock</span>
+                                }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-ghost btn-sm" (click)="openEditModal(product)">Edit</button>
+                                <button class="btn btn-ghost btn-sm text-error"
+                                    (click)="deleteProduct(product)">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No products found</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    } @else {
+    <!-- User Card Grid View -->
+    <div class="products-grid">
+        @for (product of filteredProducts(); track product.id) {
+        <div class="card card-elevated product-card">
+            @if (product.imageUrl) {
+            <img [src]="product.imageUrl" [alt]="product.name" class="product-card-img" />
+            } @else {
+            <div class="product-card-img-placeholder">
+                <span>{{ product.name.charAt(0) }}</span>
+            </div>
+            }
+            <div class="product-card-body">
+                <h4 class="product-card-name">{{ product.name }}</h4>
+                <span class="product-card-category">{{ product.category }}</span>
+                <span class="product-card-price">₹{{ product.price.toLocaleString('en-IN') }}</span>
+
+                @if (getCartQuantity(product.id) > 0) {
+                <div class="quantity-controls">
+                    <button class="qty-btn" (click)="decrementQuantity(product)">−</button>
+                    <span class="qty-value">{{ getCartQuantity(product.id) }}</span>
+                    <button class="qty-btn" (click)="incrementQuantity(product)">+</button>
+                </div>
+                } @else {
+                <button class="btn btn-primary w-full" (click)="addToCart(product)">Add to Cart</button>
+                }
+            </div>
+        </div>
+        } @empty {
+        <p class="text-center text-muted">No products found</p>
+        }
+    </div>
+    }
+
+    <!-- Product Modal -->
+    @if (showModal()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">{{ editingProduct() ? 'Edit Product' : 'Add Product' }}</h3>
+                <button class="modal-close" (click)="closeModal()">&times;</button>
+            </div>
+            <form (ngSubmit)="saveProduct()">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-input" [(ngModel)]="formData.name" name="name" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <input type="text" class="form-input" [(ngModel)]="formData.category" name="category"
+                            required />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Price</label>
+                            <input type="number" class="form-input" [(ngModel)]="formData.price" name="price" min="0"
+                                step="0.01" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Stock</label>
+                            <input type="number" class="form-input" [(ngModel)]="formData.stock" name="stock" min="0"
+                                required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Low Stock Threshold</label>
+                        <input type="number" class="form-input" [(ngModel)]="formData.lowStockThreshold"
+                            name="lowStockThreshold" min="0" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Image URL</label>
+                        <input type="url" class="form-input" [(ngModel)]="formData.imageUrl" name="imageUrl" 
+                            placeholder="e.g., https://example.com/image.jpg" />
+                        <small class="form-helper">Use direct image URLs (JPG, PNG, WebP)</small>
+                    </div>
+                    @if (formData.imageUrl && isValidImageUrl(formData.imageUrl)) {
+                    <div class="image-preview">
+                        <img [src]="formData.imageUrl" alt="Preview" 
+                            (load)="onImageLoadSuccess()" 
+                            (error)="onImageLoadError()" />
+                        @if (imagePreviewError()) {
+                        <div class="image-error">
+                            <p>Failed to load image. Please check the URL.</p>
+                        </div>
+                        }
+                    </div>
+                    } @else if (formData.imageUrl && !isValidImageUrl(formData.imageUrl)) {
+                    <div class="image-error">
+                        <p>Invalid URL format. Please enter a valid image URL.</p>
+                    </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                        @if (saving()) {
+                        <span class="spinner"></span>
+                        }
+                        {{ editingProduct() ? 'Save Changes' : 'Add Product' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+</div>

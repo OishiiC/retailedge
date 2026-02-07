@@ -1,0 +1,70 @@
+<div class="auth-container">
+    <!-- Form Panel -->
+    <div class="form-panel">
+        <div class="form-content">
+            <h1 class="form-title">Create Account</h1>
+            <p class="form-subtitle">Join Retail Edge to get started.</p>
+
+            <form (ngSubmit)="onSubmit()" class="auth-form">
+                <div class="form-group">
+                    <label class="form-label" for="name">Full name</label>
+                    <input type="text" id="name" class="form-input" [class.error]="nameError()" [(ngModel)]="name"
+                        name="name" placeholder="John Doe" required />
+                    @if (nameError()) {
+                    <span class="form-error">{{ nameError() }}</span>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email address</label>
+                    <input type="email" id="email" class="form-input" [class.error]="emailError()" [(ngModel)]="email"
+                        name="email" placeholder="you@example.com" required />
+                    @if (emailError()) {
+                    <span class="form-error">{{ emailError() }}</span>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-input" [class.error]="passwordError()"
+                        [(ngModel)]="password" name="password" placeholder="••••••••" required />
+                    @if (passwordError()) {
+                    <span class="form-error">{{ passwordError() }}</span>
+                    }
+                </div>
+
+                @if (apiError()) {
+                <div class="api-error">{{ apiError() }}</div>
+                }
+
+                <button type="submit" class="btn btn-primary btn-lg w-full" [disabled]="loading()">
+                    @if (loading()) {
+                    <span class="spinner"></span>
+                    }
+                    Create Account
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account? <a routerLink="/login">Sign in</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Branding Panel -->
+    <div class="branding-panel">
+        <div class="branding-content">
+            <div class="brand-logo">
+                <span class="logo-icon">m</span>
+                <span class="logo-text">Retail Edge</span>
+            </div>
+            <h2 class="brand-tagline">Start Your Retail Journey Today.</h2>
+            <p class="brand-description">
+                Create an account to explore our product catalog and start shopping.
+            </p>
+            <div class="brand-footer">
+                © 2025 Retail Edge. All rights reserved.
+            </div>
+        </div>
+    </div>
+</div>

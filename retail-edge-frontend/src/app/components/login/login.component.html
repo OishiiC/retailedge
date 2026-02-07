@@ -1,0 +1,61 @@
+<div class="auth-container">
+    <!-- Form Panel -->
+    <div class="form-panel">
+        <div class="form-content">
+            <h1 class="form-title">Welcome back!</h1>
+            <p class="form-subtitle">Sign in to continue to Retail Edge.</p>
+
+            <form (ngSubmit)="onSubmit()" class="auth-form">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email address</label>
+                    <input type="email" id="email" class="form-input" [class.error]="emailError()" [(ngModel)]="email"
+                        name="email" placeholder="you@example.com" required />
+                    @if (emailError()) {
+                    <span class="form-error">{{ emailError() }}</span>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-input" [class.error]="passwordError()"
+                        [(ngModel)]="password" name="password" placeholder="••••••••" required />
+                    @if (passwordError()) {
+                    <span class="form-error">{{ passwordError() }}</span>
+                    }
+                </div>
+
+                @if (apiError()) {
+                <div class="api-error">{{ apiError() }}</div>
+                }
+
+                <button type="submit" class="btn btn-primary btn-lg w-full" [disabled]="loading()">
+                    @if (loading()) {
+                    <span class="spinner"></span>
+                    }
+                    Sign in
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account? <a routerLink="/register">Register now</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Branding Panel -->
+    <div class="branding-panel">
+        <div class="branding-content">
+            <div class="brand-logo">
+                <span class="logo-icon">m</span>
+                <span class="logo-text">Retail Edge</span>
+            </div>
+            <h2 class="brand-tagline">Streamline Your Entire Retail Operation.</h2>
+            <p class="brand-description">
+                From product catalog management to sales analytics, get the tools you need to succeed.
+            </p>
+            <div class="brand-footer">
+                © 2025 Retail Edge. All rights reserved.
+            </div>
+        </div>
+    </div>
+</div>

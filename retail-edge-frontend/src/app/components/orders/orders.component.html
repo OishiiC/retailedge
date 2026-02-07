@@ -1,0 +1,48 @@
+<div class="orders-page">
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (order of orders(); track order.id) {
+                    <tr>
+                        <td class="order-id">#o{{ order.id.substring(0, 2) }}</td>
+                        <td>{{ order.customerName }}</td>
+                        <td>{{ order.date }}</td>
+                        <td>₹{{ order.total.toLocaleString('en-IN') }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="getStatusClass(order.status)">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <select class="form-input form-select status-select" [value]="''"
+                                (change)="updateStatus(order, $event)">
+                                <option value="" disabled selected>Select</option>
+                                @for (status of statuses; track status) {
+                                @if (status !== order.status) {
+                                <option [value]="status">{{ status | titlecase }}</option>
+                                }
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No orders found</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

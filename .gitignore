@@ -1,0 +1,18 @@
+# IntelliJ / IDE
+.idea/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Java / Spring Boot
+target/
+*.class
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Env
+.env
